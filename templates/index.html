@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>To-Do List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+.header h3 {
+    margin: 0;
+}
+
+.header a {
+    text-decoration: none;
+    color: #ef4444;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.header a:hover {
+    opacity: 0.8;
+}
+
+/* ADD TASK FORM */
+.add-task {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    color: #fff;
+}
+
+.add-task h2 {
+    margin-bottom: 20px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.add-task form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+}
+
+.add-task input,
+.add-task select {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    outline: none;
+}
+
+.add-task input::placeholder,
+.add-task select {
+    color: rgba(255,255,255,0.8);
+}
+
+.add-task input:focus,
+.add-task select:focus {
+    border-color: #fff;
+    background: rgba(255,255,255,0.35);
+}
+
+.add-task button {
+    grid-column: span 3;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: #fff;
+    color: #4f46e5;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.2s;
+}
+
+.add-task button:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+}
+
+/* TASK CARDS */
+.task {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(14px);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    color: #fff;
+    transition: 0.2s;
+}
+
+.task:hover {
+    transform: translateY(-2px);
+}
+
+.task-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.task-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.status {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.status.not { background: rgba(229,231,235,0.6); color: #111; }
+.status.progress { background: #f59e0b; color: white; }
+.status.done { background: #22c55e; color: white; }
+
+.task-details {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 10px;
+}
+
+.task-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.date { font-size: 13px; color: rgba(255,255,255,0.7); }
+
+.actions a {
+    text-decoration: none;
+    margin-left: 12px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.actions .edit { color: #6366f1; }
+.actions .delete { color: #ef4444; }
+
+@media (max-width: 700px) {
+    .add-task form { grid-template-columns: 1fr; }
+    .add-task button { grid-column: span 1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h3>{{ request.user }}</h3>
+        <a href="{% url 'logout' %}">Log out</a>
+    </div>
+
+    <!-- ADD TASK FORM -->
+    <div class="add-task">
+        <h2>Add New Task</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="Task title" required>
+            <input type="date" name="date">
+            <select name="status">
+                <option>Not Started</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+            </select>
+            <input type="text" name="details" placeholder="Details (optional)">
+            <button type="submit">Add Task</button>
+        </form>
+    </div>
+
+    <!-- TASK LIST -->
+    {% for task in tasks %}
+    <div class="task">
+        <div class="task-top">
+            <div class="task-title">{{ task.title }}</div>
+            <div class="status
+                {% if task.status == 'Not Started' %}not
+                {% elif task.status == 'In Progress' %}progress
+                {% else %}done{% endif %}">
+                {{ task.status }}
+            </div>
+        </div>
+
+        {% if task.details %}
+        <div class="task-details">{{ task.details }}</div>
+        {% endif %}
+
+        <div class="task-bottom">
+            <div class="date">{{ task.created_at|date:"Y-m-d" }}</div>
+            <div class="actions">
+                <a href="{% url 'taskedit' task.id %}" class="edit">Edit</a>
+                <a href="{% url 'taskdelete' task.id %}" class="delete">Delete</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

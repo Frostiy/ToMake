@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Task</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 50px 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 500px;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    color: #fff;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+input[type="text"], select {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    outline: none;
+}
+
+input::placeholder {
+    color: rgba(255,255,255,0.8);
+}
+
+input:focus, select:focus {
+    border-color: #fff;
+    background: rgba(255,255,255,0.35);
+}
+
+select {
+    padding: 12px;
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(255,255,255,0.25);
+    border: 1px solid rgba(255,255,255,0.35);
+    outline: none;
+}
+
+button, .btn.cancel {
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button {
+    width: 100%;
+    background: #fff;
+    color: #4f46e5;
+    margin-top: 10px;
+}
+
+button:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+}
+
+.btn.cancel {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    text-decoration: none;
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 10px;
+}
+
+.btn.cancel:hover {
+    background: rgba(255,255,255,0.35);
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Edit Task</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Task Name</label>
+        <input type="text" name="title" value="{{ task.title }}" required>
+
+        <label>Task Detail</label>
+        <input type="text" name="details" value="{{ task.details }}">
+
+        <label>Status</label>
+  <select name="status">
+    <option value="Not Started" {% if task.status == "Not Started" %}selected{% endif %}>
+        Not Started
+    </option>
+    <option value="In Progress" {% if task.status == "In Progress" %}selected{% endif %}>
+        In Progress
+    </option>
+    <option value="Completed" {% if task.status == "Completed" %}selected{% endif %}>
+        Completed
+    </option>
+</select>
+
+
+        <button type="submit">Save</button>
+        <a href="{% url 'home' %}" class="btn cancel">Cancel</a>
+    </form>
+
+</div>
+</body>
+</html>
